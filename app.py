@@ -35,11 +35,19 @@ def load_pipeline():
         search_kwargs={"k": 6},
     )
 
+    groq_key = (
+        st.secrets.get("GROQ_API_KEY")
+        or os.environ.get("GROQ_API_KEY")
+    )
+    if not groq_key:
+        st.error("GROQ_API_KEY not found! Set it in Streamlit Cloud → Settings → Secrets as: GROQ_API_KEY = \"your-key-here\"")
+        st.stop()
+
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
         temperature=0.1,
         max_tokens=512,
-        api_key=os.environ["GROQ_API_KEY"],
+        api_key=groq_key,
     )
 
     rag_prompt = ChatPromptTemplate.from_messages([
